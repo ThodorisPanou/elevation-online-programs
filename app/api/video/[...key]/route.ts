@@ -19,7 +19,12 @@ function capRange(range: string | null): string | undefined {
   return `bytes=${start}-${end}`
 }
 
+// 2026-12-02: off — streaming video through here used up Vercel's free 10 GB of Fast Origin Transfer.
+// Also refuses players from older app versions that still remember this address.
+const ENABLED = false
+
 export async function GET(req: NextRequest, { params }: { params: Promise<{ key: string[] }> }) {
+  if (!ENABLED) return new NextResponse(null, { status: 404 })
   const key = (await params).key.map(decodeURIComponent).join('/')
   if (!isVideoKey(key)) return new NextResponse(null, { status: 404 })
 

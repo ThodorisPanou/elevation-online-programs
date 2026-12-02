@@ -384,7 +384,10 @@ function ExerciseStep({ be, index, onPlayVideo, extra }: {
 //   and the device remembers that, so its next videos start there;
 // - only if that fails too it shows the error with "Try again". Every failure is reported
 //   (POST /api/video-error → server log, "via" says which address failed).
+// 2026-12-02: fallback switched off (APP_FALLBACK) — every byte through /api/video counts as Vercel Fast Origin
+// Transfer and it used up the free 10 GB. Turn it back on only once videos no longer pass through Vercel.
 
+const APP_FALLBACK    = false
 const VIDEO_CACHE_KEY = '2026-10-06'
 const VIA_APP_KEY     = 'video-via-app'   // localStorage: this device needs the app's address
 const MAX_REPORTS     = 3                 // per opened video, so repeated "Try again" doesn't flood the log
@@ -426,7 +429,7 @@ function reportVideoError(url: string, via: Via, video: HTMLVideoElement, attemp
 }
 
 export function VideoModal({ video, onClose }: { video: Video; onClose: () => void }) {
-  const appUrl = appVideoUrl(video.url)
+  const appUrl = APP_FALLBACK ? appVideoUrl(video.url) : null
   const [via,        setVia]        = useState<Via>(() => appUrl && deviceNeedsApp() ? 'app' : 'direct')
   const [retryStamp, setRetryStamp] = useState<string | null>(null)
   const [attempt,    setAttempt]    = useState(0)

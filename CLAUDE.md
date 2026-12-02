@@ -101,6 +101,9 @@ in `.env.db` (`PROD_DB_URL`, `DEV_DB_URL`). Never print these files' values.
   (localStorage `video-via-app`). Only if that fails too: error state with "Try again" (new `?r=` address). Every
   failure is reported to `/api/video-error` with `via` (max 3 per opened video) — search the Vercel logs for
   `video-error`. Test: `.impeccable/ui-video.mjs` (blocks r2.dev in Chrome to check the fallback).
+  **2026-12-02: fallback OFF** (`APP_FALLBACK` in `programView.tsx`, `ENABLED` in the route → 404): proxied video
+  used up Vercel Hobby's 10 GB Fast Origin Transfer. Videos load from r2.dev only; re-enable only once videos no
+  longer pass through Vercel (custom R2 domain).
 - Existing files are H.264 `.mov`/`.mp4` with faststart. ~54 exercises still point to deleted Supabase Storage
   files (pre-R2 migration) and 404.
 - 2026-09-26: all videos briefly failed to play with DB, bucket and code all healthy — most likely `r2.dev`
